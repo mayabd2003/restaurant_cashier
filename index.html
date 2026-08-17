@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام كاشير المطعم الاحترافي</title>
+
+  <!-- ربط ملف التنسيق الخارجي CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- الشريط العلوي -->
+  <header class="no-print">
+    <div class="logo">
+      <h2>🍽️ كاشير البركة</h2>
+    </div>
+    <nav>
+      <button class="nav-btn active" onclick="switchTab('pos')">شاشة البيع 🛒</button>
+      <button class="nav-btn" onclick="switchTab('items')">إدارة المواد 🍕</button>
+      <button class="nav-btn" onclick="switchTab('reports')">التقارير والأرباح 📊</button>
+    </nav>
+  </header>
+
+  <!-- 1. شاشة البيع (POS) -->
+  <main id="screen-pos" class="screen active">
+    <!-- قائمة الطعام -->
+    <section class="menu-section">
+      <div class="section-header">
+        <h3>قائمة الأصناف</h3>
+        <span class="hint">اضغط على المادة لإضافتها للسلة</span>
+      </div>
+      <div id="products-grid" class="products-grid"></div>
+    </section>
+
+    <!-- سلة الطلبات -->
+    <section class="cart-section">
+      <div class="section-header">
+        <h3>الطلب الحالي</h3>
+        <button class="btn-clear" onclick="clearCart()">تفريغ السلة 🗑️</button>
+      </div>
+      <ul id="cart-list" class="cart-list"></ul>
+      <div class="cart-summary">
+        <div class="summary-row">
+          <span>عدد المواد:</span>
+          <span id="cart-count">0</span>
+        </div>
+        <div class="summary-row total">
+          <span>المجموع الكلي:</span>
+          <span><strong id="cart-total">0</strong> ليرة</span>
+        </div>
+        <button class="btn-checkout" onclick="checkout()">تأكيد وطباعة الفاتورة 🖨️</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 2. شاشة إدارة المواد -->
+  <main id="screen-items" class="screen">
+    <div class="form-card">
+      <h3>إضافة صنف جديد للمنيو</h3>
+      <div class="form-group">
+        <label>اسم المادة</label>
+        <input type="text" id="item-name" placeholder="مثال: شاورما دجاج">
+      </div>
+      <div class="form-group">
+        <label>سعر البيع (ليرة)</label>
+        <input type="number" id="item-price" placeholder="مثال: 5000">
+      </div>
+      <div class="form-group">
+        <label>سعر التكلفة (ليرة)</label>
+        <input type="number" id="item-cost" placeholder="مثال: 3000">
+      </div>
+      <button class="btn-primary" onclick="addNewItem()">حفظ الصنف بذاكرة النظام 💾</button>
+    </div>
+  </main>
+
+  <!-- 3. شاشة التقارير والأرباح -->
+  <main id="screen-reports" class="screen">
+    <div class="reports-container">
+      <div class="stats-cards">
+        <div class="stat-card sales">
+          <h4>إجمالي المبيعات</h4>
+          <h2 id="report-sales">0 ليرة</h2>
+        </div>
+        <div class="stat-card costs">
+          <h4>إجمالي التكاليف</h4>
+          <h2 id="report-cost">0 ليرة</h2>
+        </div>
+        <div class="stat-card profit">
+          <h4>الربح الصافي</h4>
+          <h2 id="report-profit">0 ليرة</h2>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <h3>سجل الفواتير الصادرة</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الفاتورة</th>
+              <th>التاريخ والوقت</th>
+              <th>المبلغ الإجمالي</th>
+              <th>الربح الصافي</th>
+            </tr>
+          </thead>
+          <tbody id="invoices-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- ورقة الفاتورة للطباعة فقط -->
+  <div id="printable-receipt"></div>
+
+  <script>
+    // جلب البيانات المخزنة من localStorage أو تعيين قيم افتراضية
+    let menu = JSON.parse(localStorage.getItem('restaurant_menu')) || [
+      { name: "بطاطا مقلية", price: 1500, cost: 800 },
+      { name: "كولا بارد", price: 800, cost: 400 },
+      { name: "شاورما عربي", price: 4500, cost: 2800 },
+      { name: "برغر لحم", price: 6000, cost: 3800 }
+    ];
+    let cart = [];
+    let invoices = JSON.parse(localStorage.getItem('restaurant_invoices')) || [];
+
+    // التنقل بين الشاشات
+    function switchTab(tabName) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      
+      document.getElementById(`screen-${tabName}`).classList.add('active');
+      event.target.classList.add('active');
+
+      if (tabName === 'pos') renderMenu();
+      if (tabName === 'reports') renderReports();
+    }
+
+    // عرض أزرار المواد بأسلوب شاشة اللمس
+    function renderMenu() {
+      const grid = document.getElementById('products-grid');
+      grid.innerHTML = '';
+      menu.forEach(item => {
+        grid.innerHTML += `
+          <div class="product-card" onclick="addToCart('${item.name}', ${item.price}, ${item.cost})">
+            <div class="product-name">${item.name}</div>
+            <div class="product-price">${item.price} ليرة</div>
+          </div>
+        `;
+      });
+    }
+
+    // إدارة سلة الطلبات
+    function addToCart(name, price, cost) {
+      let existing = cart.find(i => i.name === name);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ name, price, cost, quantity: 1 });
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const list = document.getElementById('cart-list');
+      const totalEl = document.getElementById('cart-total');
+      const countEl = document.getElementById('cart-count');
+      list.innerHTML = '';
+      let total = 0;
+      let totalCount = 0;
+
+      cart.forEach((item, index) => {
+        let itemTotal = item.price * item.quantity;
+        total += itemTotal;
+        totalCount += item.quantity;
+        list.innerHTML += `
+          <li class="cart-item">
+            <div class="item-info">
+              <span class="item-title">${item.name}</span>
+              <span class="item-sub">${item.quantity} x ${item.price} = ${itemTotal} ليرة</span>
+            </div>
+            <div class="item-actions">
+              <button onclick="changeQuantity(${index}, 1)">+</button>
+              <button onclick="changeQuantity(${index}, -1)">-</button>
+            </div>
+          </li>
+        `;
+      });
+      totalEl.textContent = total;
+      countEl.textContent = totalCount;
+    }
+
+    function changeQuantity(index, delta) {
+      cart[index].quantity += delta;
+      if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+      }
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+    }
+
+    // إضافة صنف جديد للمنيو
+    function addNewItem() {
+      const name = document.getElementById('item-name').value;
+      const price = Number(document.getElementById('item-price').value);
+      const cost = Number(document.getElementById('item-cost').value);
+
+      if (name && price && cost) {
+        menu.push({ name, price, cost });
+        localStorage.setItem('restaurant_menu', JSON.stringify(menu));
+        alert('تمت إضافة الصنف بنجاح وإعادة المنيو!');
+        document.getElementById('item-name').value = '';
+        document.getElementById('item-price').value = '';
+        document.getElementById('item-cost').value = '';
+      } else {
+        alert('الرجاء إدخال كامل البيانات بشكل صحيح.');
+      }
+    }
+
+    // عملية البيع والطباعة والحفظ
+    function checkout() {
+      if (cart.length === 0) return alert('السلة فارغة! قم بإضافة مواد أولاً.');
+
+      let totalSales = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      let totalCost = cart.reduce((sum, item) => sum + (item.cost * item.quantity), 0);
+      let netProfit = totalSales - totalCost;
+
+      let invoice = {
+        id: invoices.length + 101,
+        date: new Date().toLocaleString('ar-EG'),
+        items: [...cart],
+        totalSales,
+        totalCost,
+        netProfit
+      };
+
+      invoices.push(invoice);
+      localStorage.setItem('restaurant_invoices', JSON.stringify(invoices));
+
+      // تجهيز الفاتورة للطباعة الحرارية
+      let receiptHTML = `
+        <div class="receipt-box">
+          <h2>مطعم البركة</h2>
+          <p>فاتورة مبيعات رقم: #${invoice.id}</p>
+          <p>التاريخ: ${invoice.date}</p>
+          <hr>
+      `;
+      cart.forEach(i => {
+        receiptHTML += `<div class="receipt-row"><span>${i.quantity} x ${i.name}</span><span>${i.price * i.quantity} ليرة</span></div>`;
+      });
+      receiptHTML += `
+          <hr>
+          <h3>المجموع الإجمالي: ${totalSales} ليرة</h3>
+          <p class="thanks">شكراً لزيارتكم!</p>
+        </div>
+      `;
+
+      document.getElementById('printable-receipt').innerHTML = receiptHTML;
+      window.print();
+
+      clearCart();
+    }
+
+    // عرض التقارير
+    function renderReports() {
+      let sales = invoices.reduce((s, i) => s + i.totalSales, 0);
+      let costs = invoices.reduce((s, i) => s + i.totalCost, 0);
+      let profit = invoices.reduce((s, i) => s + i.netProfit, 0);
+
+      document.getElementById('report-sales').textContent = sales + " ليرة";
+      document.getElementById('report-cost').textContent = costs + " ليرة";
+      document.getElementById('report-profit').textContent = profit + " ليرة";
+
+      const tableBody = document.getElementById('invoices-table');
+      tableBody.innerHTML = '';
+      invoices.forEach(inv => {
+        tableBody.innerHTML += `
+          <tr>
+            <td>#${inv.id}</td>
+            <td>${inv.date}</td>
+            <td>${inv.totalSales} ليرة</td>
+            <td>${inv.netProfit} ليرة</td>
+          </tr>
+        `;
+      });
+    }
+
+    // التشغيل المبدئي
+    renderMenu();
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

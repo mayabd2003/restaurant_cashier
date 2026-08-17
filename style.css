@@ -1,0 +1,400 @@
+/* المتغيرات العامة والتنسيق الأساسي */
+:root {
+    --bg-main: #f0f2f5;
+    --panel-bg: #ffffff;
+    --primary-color: #ff6b6b;
+    --primary-hover: #ee5253;
+    --accent-green: #2ecc71;
+    --accent-green-hover: #27ae60;
+    --text-dark: #2c3e50;
+    --text-muted: #7f8c8d;
+    --border-color: #e2e8f0;
+    --radius: 12px;
+    --shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  }
+  
+  * {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+  }
+  
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-dark);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+  
+  /* الشريط العلوي */
+  header {
+    background-color: #1e293b;
+    color: white;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow);
+  }
+  
+  header .logo h2 {
+    font-size: 1.4rem;
+  }
+  
+  nav {
+    display: flex;
+    gap: 8px;
+  }
+  
+  .nav-btn {
+    background: #334155;
+    color: #cbd5e1;
+    border: none;
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: bold;
+    transition: all 0.2s;
+  }
+  
+  .nav-btn.active, .nav-btn:hover {
+    background: var(--primary-color);
+    color: white;
+  }
+  
+  /* الشاشات الرئيسية */
+  .screen {
+    display: none;
+    padding: 20px;
+    flex: 1;
+    overflow-y: auto;
+  }
+  
+  .screen.active {
+    display: flex;
+    gap: 20px;
+  }
+  
+  /* شاشة الكاشير (POS) */
+  .menu-section {
+    flex: 2;
+    background: var(--panel-bg);
+    padding: 20px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .cart-section {
+    flex: 1;
+    min-width: 320px;
+    background: var(--panel-bg);
+    padding: 20px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border-color);
+  }
+  
+  .hint {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  
+  /* شبكة الأصناف */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 15px;
+    overflow-y: auto;
+    padding-left: 5px;
+  }
+  
+  .product-card {
+    background: #f8fafc;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 18px 10px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .product-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--primary-color);
+    background: #fff5f5;
+    box-shadow: 0 6px 15px rgba(255, 107, 107, 0.15);
+  }
+  
+  .product-card:active {
+    transform: scale(0.96);
+  }
+  
+  .product-name {
+    font-weight: bold;
+    font-size: 1.05rem;
+    margin-bottom: 6px;
+  }
+  
+  .product-price {
+    color: var(--primary-color);
+    font-weight: bold;
+    font-size: 0.95rem;
+  }
+  
+  /* سلة الطلبات */
+  .btn-clear {
+    background: #fee2e2;
+    color: #dc2626;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: bold;
+  }
+  
+  .cart-list {
+    flex: 1;
+    list-style: none;
+    overflow-y: auto;
+    margin-bottom: 15px;
+    padding-left: 5px;
+  }
+  
+  .cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+  
+  .item-info {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .item-title {
+    font-weight: bold;
+    font-size: 0.95rem;
+  }
+  
+  .item-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  
+  .item-actions button {
+    background: #e2e8f0;
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-left: 3px;
+    transition: 0.2s;
+  }
+  
+  .item-actions button:hover {
+    background: var(--primary-color);
+    color: white;
+  }
+  
+  /* الملخص والدفع */
+  .cart-summary {
+    background: #f8fafc;
+    padding: 15px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+  }
+  
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+  
+  .summary-row.total {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--text-dark);
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #cbd5e1;
+  }
+  
+  .btn-checkout {
+    width: 100%;
+    background: var(--accent-green);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: var(--radius);
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: 0.2s;
+    box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+  }
+  
+  .btn-checkout:hover {
+    background: var(--accent-green-hover);
+  }
+  
+  /* نموذج إدارة المواد */
+  .form-card {
+    background: var(--panel-bg);
+    padding: 25px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    max-width: 450px;
+    width: 100%;
+    margin: auto;
+  }
+  
+  .form-group {
+    margin-bottom: 15px;
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+    font-size: 0.9rem;
+  }
+  
+  .form-group input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+  
+  .btn-primary {
+    width: 100%;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  
+  .btn-primary:hover {
+    background: var(--primary-hover);
+  }
+  
+  /* شاشة التقارير */
+  .reports-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .stats-cards {
+    display: flex;
+    gap: 20px;
+  }
+  
+  .stat-card {
+    flex: 1;
+    background: var(--panel-bg);
+    padding: 20px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  
+  .stat-card.sales h2 { color: #2563eb; }
+  .stat-card.costs h2 { color: #dc2626; }
+  .stat-card.profit h2 { color: #16a34a; }
+  
+  .table-card {
+    background: var(--panel-bg);
+    padding: 20px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+  }
+  
+  table, th, td {
+    border: 1px solid var(--border-color);
+    padding: 12px;
+    text-align: center;
+  }
+  
+  th {
+    background-color: #f8fafc;
+  }
+  
+  /* تنسيقات ورقة الطباعة الحرارية */
+  #printable-receipt {
+    display: none;
+  }
+  
+  @media print {
+    body * {
+      visibility: hidden;
+    }
+    .no-print, header, main {
+      display: none !important;
+    }
+    #printable-receipt, #printable-receipt * {
+      visibility: visible;
+    }
+    #printable-receipt {
+      display: block !important;
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+    }
+    .receipt-box {
+      width: 280px;
+      padding: 10px;
+      font-family: monospace;
+      text-align: center;
+    }
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 5px 0;
+    }
+    .thanks {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  }
